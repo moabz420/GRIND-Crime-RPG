@@ -62,18 +62,59 @@ const GAME_DATA = {
     }
   ],
 
-  crimes: [
-    { id: "shoplift", name: "Pocket Snacks", energy: 8, baseChance: 0.88, minCash: 15, maxCash: 40, xp: 10, failDmg: 5, hospitalSec: 8 },
-    { id: "pickpocket", name: "Subway Pickpocket", energy: 15, baseChance: 0.72, minCash: 55, maxCash: 130, xp: 24, failDmg: 15, hospitalSec: 15 },
+    crimes: [
+    { id: "pickpocket_stranger", name: "Pickpocket Random Stranger", type: "procedural_pickpocket", energy: 10, baseChance: 0.78, xp: 14 },
     { id: "boost", name: "Boost Parked Car", energy: 28, baseChance: 0.55, minCash: 220, maxCash: 480, xp: 55, failDmg: 30, hospitalSec: 25 },
     { id: "vault", name: "Hit Jewelry Store", energy: 45, baseChance: 0.38, minCash: 700, maxCash: 1500, xp: 120, failDmg: 55, hospitalSec: 40 }
   ],
-
-  enemies: [
-    { id: "punk", name: "Alleyway Punk", str: 9, end: 8, spd: 9, dex: 9, hp: 55, minCash: 45, maxCash: 95, xp: 25 },
-    { id: "bouncer", name: "Off-Duty Bouncer", str: 24, end: 22, spd: 14, dex: 15, hp: 130, minCash: 180, maxCash: 340, xp: 65 },
-    { id: "enforcer", name: "Syndicate Enforcer", str: 48, end: 42, spd: 38, dex: 36, hp: 260, minCash: 550, maxCash: 1100, xp: 150 }
+  
+  pickpocketMarks: [
+    { label: "Elderly Lady", minCrimeLvl: 1, mod: 0.12, minCash: 15, maxCash: 45, failDmg: 4, hosp: 6, failMsg: "whacked you with her handbag and yelled for help" },
+    { label: "Elderly Man", minCrimeLvl: 1, mod: 0.12, minCash: 18, maxCash: 50, failDmg: 6, hosp: 8, failMsg: "caught your wrist with a surprisingly strong grip" },
+    { label: "Junkie", minCrimeLvl: 1, mod: 0.08, minCash: 5, maxCash: 25, failDmg: 10, hosp: 10, itemDrop: "soda", failMsg: "freaked out and jabbed you with a broken bottle" },
+    { label: "Postal Worker", minCrimeLvl: 1, mod: 0.0, minCash: 30, maxCash: 75, failDmg: 12, hosp: 12, failMsg: "slammed a heavy mail bin into your ribs" },
+    { label: "Prostitute", minCrimeLvl: 1, mod: -0.04, minCash: 50, maxCash: 115, failDmg: 12, hosp: 12, failMsg: "maced you right in the eyes" },
+    { label: "Pimp", minCrimeLvl: 1, mod: -0.08, minCash: 80, maxCash: 165, failDmg: 22, hosp: 18, failMsg: "laid you out with a heavy cane" },
+    { label: "Businessman", minCrimeLvl: 1, mod: -0.08, minCash: 95, maxCash: 210, failDmg: 14, hosp: 14, failMsg: "tackled you onto the concrete" },
+    { label: "Businesswoman", minCrimeLvl: 1, mod: -0.08, minCash: 95, maxCash: 210, failDmg: 14, hosp: 14, failMsg: "blast-sprayed you with pepper spray" },
+    { label: "Drug Dealer", minCrimeLvl: 1, mod: -0.14, minCash: 140, maxCash: 320, failDmg: 28, hosp: 22, ammoDrop: 4, failMsg: "pistol-whipped you for reaching into his coat" },
+    { label: "Wealthy Tourist", minCrimeLvl: 6, mod: 0.04, minCash: 180, maxCash: 360, failDmg: 10, hosp: 10, itemDrop: "medkit", failMsg: "shouted for security and swung a heavy camera" },
+    { label: "VIP Club Promoter", minCrimeLvl: 6, mod: -0.06, minCash: 240, maxCash: 480, failDmg: 18, hosp: 15, failMsg: "had his bodyguard shove you into a brick wall" }
   ],
+
+  encounterTiers: [
+    {
+      id: "weak",
+      label: "Weak Target",
+      threatTag: "Low Risk",
+      names: ["Alleyway Punk", "Corner Lookout", "Desperate Hustler", "Rookie Mugger"],
+      statMult: [0.75, 0.95],
+      hpMult: [0.65, 0.85],
+      cashBase: [40, 90],
+      xpBase: 22
+    },
+    {
+      id: "medium",
+      label: "Street Regular",
+      threatTag: "Even Match",
+      names: ["Off-Duty Bouncer", "Back-Alley Bookie", "Chop-Shop Guard", "Neighborhood Bruiser"],
+      statMult: [1.0, 1.25],
+      hpMult: [0.95, 1.25],
+      cashBase: [150, 310],
+      xpBase: 50
+    },
+    {
+      id: "dangerous",
+      label: "Dangerous Heavy",
+      threatTag: "High Risk / High Loot",
+      names: ["Syndicate Enforcer", "Cartel Collector", "Pit Fighter", "Armored Bodyguard"],
+      statMult: [1.35, 1.65],
+      hpMult: [1.35, 1.75],
+      cashBase: [480, 950],
+      xpBase: 110
+    }
+  ],
+
 
   shopItems: [
     { id: "soda", name: "Corner Store Cola", type: "food", price: 25, energyRestore: 20, hpRestore: 2, desc: "+20 Energy, +2 HP. Quick sugar hit." },
