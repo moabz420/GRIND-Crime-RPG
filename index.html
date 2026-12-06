@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<!--
+GRIND
+Copyright (C) 2026 Tyler Soderberg
+Co-created with various AI assistants
+
+This program is free software: you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation, either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful,
+but WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program. If not, see <https://www.gnu.org/licenses/>.
+-->
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GRIND // Single-Player Crime RPG</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>GRIND <span class="tag">HOME BASE EDITION</span></h1>
+      <div class="bars">
+        <div class="stat-pill">Cash: <strong id="cash">$150</strong></div>
+        <div class="stat-pill">Level: <strong id="level">1</strong> (<span id="xp">0</span>/<span id="xp-next">100</span> XP)</div>
+        <div class="bar-group">
+          <label><span>HP:</span> <span id="hp-text">100/100</span></label>
+          <div class="bar"><div id="hp-bar" class="fill hp"></div></div>
+        </div>
+        <div class="bar-group">
+          <label>
+            <span>Energy: <span id="energy-text">100/100</span></span>
+            <span id="strain-badge" class="strain-badge hidden">STRAIN!</span>
+          </label>
+          <div class="bar" id="energy-bar-wrap"><div id="energy-bar" class="fill energy"></div></div>
+        </div>
+      </div>
+    </header>
+
+    <div id="status-banner" class="banner hidden"></div>
+
+    <nav class="tabs" id="nav-tabs">
+      <!--Gym is part of the owned property tab and is inside your home-->
+      <button type="button" class="tab active" data-tab="gym">Gym</button>
+      <button type="button" class="tab" data-tab="crimes">Crimes</button>
+      <button type="button" class="tab" data-tab="combat">Streets</button>
+      <button type="button" class="tab" data-tab="shop">Convenience</button>
+      <button type="button" class="tab" data-tab="city">City</button>
+      <!--to be more like torn but single player, streets could be inside the city tab.-->
+      <button type="button" class="tab" data-tab="inventory">Inventory (<span id="inv-count">0</span>)</button>
+    </nav>
+
+    <main>
+      <!-- HOME GYM TAB -->
+      <section id="tab-gym" class="panel active">
+        <div class="stats-grid">
+          <div class="card"><span>Strength</span><strong id="stat-str">10.0</strong></div>
+          <div class="card"><span>Endurance</span><strong id="stat-end">10.0</strong></div>
+          <div class="card"><span>Speed</span><strong id="stat-spd">10.0</strong></div>
+          <div class="card"><span>Dexterity</span><strong id="stat-dex">10.0</strong></div>
+        </div>
+
+        <div id="active-workout" class="workout-box hidden">
+          <div class="workout-header">
+            <h3 id="workout-title">Training...</h3>
+            <span id="strain-meter-text" class="strain-meter">Strain Risk: 0%</span>
+          </div>
+          <p id="workout-sub">Pushing reps...</p>
+          <div class="bar"><div id="workout-bar" class="fill workout"></div></div>
+          <button type="button" id="btn-stop-workout" class="btn danger">Stop Set</button>
+        </div>
+
+        <div class="controls-row">
+          <label>Set Length:
+            <select id="rep-count">
+              <option value="10">10 Reps (Short)</option>
+              <option value="20" selected>20 Reps (Standard)</option>
+              <option value="35">35 Reps (Long Grind)</option>
+            </select>
+          </label>
+          <span class="hint">Higher weight/speed builds stats faster, but burning energy too fast triggers <strong>STRAIN</strong> and injury risk.</span>
+        </div>
+
+        <div id="gym-list" class="grid-list"></div>
+      </section>
+
+      <section id="tab-city" class="panel">
+        <div class="card">
+          <h2>City District</h2>
+            <p class="hint">Hit the streets, run range drills, get wheels, or upgrade your property.</p>
+          
+        <div id="city-subnav" class="subnav">
+          <button type="button" class="btn btn-sm active" data-subtab="streets">Streets</button>
+          <button type="button" class="btn btn-sm" data-subtab="range">Gun Range</button>
+          <button type="button" class="btn btn-sm" data-subtab="dealership">Dealership</button>
+          <button type="button" class="btn btn-sm" data-subtab="housing">Housing</button>
+        </div>
+      </div>
+
+        <div id="city-view-streets" class="city-view active">
+        <div id="city-crime-list" class="grid-list"></div>
+      </div>
+
+  <div id="city-view-range" class="city-view hidden">
+    <div class="card">
+      <h3>Live-Fire Range</h3>
+      <p class="hint">Push fire rate for faster Marksmanship gains—watch ammo and recoil strain.</p>
+      <div id="range-drill-list" class="grid-list"></div>
+    </div>
+  </div>
+
+  <div id="city-view-dealership" class="city-view hidden">
+    <div id="dealership-panel" class="card"></div>
+  </div>
+
+  <div id="city-view-housing" class="city-view hidden">
+    <div id="housing-list" class="grid-list"></div>
+  </div>
+      </section>
+
+      <!-- CRIMES TAB -->
+      <section id="tab-crimes" class="panel">
+        <p class="hint">Crimes cost instant energy and carry hospital/injury risk.</p>
+        <div id="crime-list" class="grid-list"></div>
+      </section>
+
+      <!-- COMBAT TAB (TURN-BASED) -->
+      <section id="tab-combat" class="panel">
+        <div id="combat-arena" class="arena-box hidden">
+          <div class="arena-header">
+            <div>
+              <h3 id="enemy-name">Opponent</h3>
+              <small id="enemy-stats-line" class="muted">SPD: 10 | STR: 10</small>
+            </div>
+            <span id="turn-badge" class="turn-badge">YOUR TURN</span>
+          </div>
+
+          <div class="bar-group" style="margin: 10px 0;">
+            <label><span>Enemy HP:</span> <span id="enemy-hp-text">60/60</span></label>
+            <div class="bar"><div id="enemy-hp-bar" class="fill hp"></div></div>
+          </div>
+
+          <div id="combat-feed" class="combat-feed"></div>
+
+          <div class="combat-actions">
+            <button type="button" class="btn" id="btn-atk-quick">Quick Strike (95% Hit)</button>
+            <button type="button" class="btn warn" id="btn-atk-heavy">Heavy Swing (1.5x Dmg, 70% Hit)</button>
+            <button type="button" class="btn danger" id="btn-atk-flee">Flee Fight</button>
+          </div>
+        </div>
+
+        <div id="combat-select">
+          <p class="hint">Pick a target to mug (20 Energy). Higher <strong>Speed</strong> strikes first!</p>
+          <div id="enemy-list" class="grid-list"></div>
+        </div>
+      </section>
+
+      <!-- SHOP TAB -->
+      <section id="tab-shop" class="panel">
+        <p class="hint">Eat & drink to refuel mid-grind, or upgrade street gear.</p>
+        <div id="shop-list" class="grid-list"></div>
+      </section>
+
+      <!-- INVENTORY TAB -->
+      <section id="tab-inventory" class="panel">
+        <div class="equipped-bar">
+          <span>Weapon: <strong id="eq-weapon">Fists (+0)</strong></span>
+          <span>Armor: <strong id="eq-armor">Hoodie (+0)</strong></span>
+        </div>
+        <div id="inventory-list" class="grid-list"></div>
+      </section>
+    </main>
+
+    <section class="log-box">
+      <h3>Activity Log</h3>
+      <ul id="log-list"></ul>
+    </section>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+  <script src="ui.js"></script>
+</body>
+</html>
